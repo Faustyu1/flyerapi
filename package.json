@@ -1,0 +1,46 @@
+{
+  "name": "flyerapi",
+  "version": "1.2.3",
+  "description": "Asynchronous TypeScript API client for the Flyer service",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "prepublishOnly": "npm run build",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "typescript",
+    "flyer",
+    "async",
+    "telegram",
+    "api",
+    "subscription"
+  ],
+  "author": "faustyu",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/faustyu1/flyerapi.git"
+  },
+  "bugs": {
+    "url": "https://github.com/faustyu1/flyerapi/issues"
+  },
+  "homepage": "https://github.com/faustyu1/flyerapi#readme",
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "typescript": "^5.3.3"
+  },
+  "dependencies": {
+    "node-cache": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ]
+}
+
