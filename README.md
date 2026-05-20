@@ -13,8 +13,8 @@
 
 ## Использование
 
-С помощью ``flyerapi`` вы можете использовать <a href="https://api.flyerservice.io/redoc">FlyerAPI</a> вместе с Telegram<br/>
-Документация: https://api.flyerservice.io/redoc
+С помощью ``flyerapi`` вы можете использовать <a href="https://api.flyerhubs.com/redoc">FlyerAPI</a> вместе с Telegram<br/>
+Документация: https://api.flyerhubs.com/redoc/redoc
 
 ## Установка
 
@@ -144,4 +144,4 @@ try {
 }
 ```
 
-Developed by faustyu and cursor(bruh) (c) 2025
+Developed by faustyu and claude (c) 2026
