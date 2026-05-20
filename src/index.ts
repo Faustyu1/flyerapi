@@ -16,12 +16,12 @@ export class APIError extends Error {
 
 /**
  * FlyerAPI Client
- * https://api.flyerservice.io/redoc
+ * https://api.flyerhubs.com/redoc
  */
 export class Flyer {
   private key: string;
   private debug: boolean;
-  private serviceShutdownTimeout: number = 5;
+  private serviceShutdownTimeout: number = 30;
   private requestOptions: RequestOptions;
   private cache: NodeCache;
   private serviceShutdown: number = 0;
@@ -46,11 +46,23 @@ export class Flyer {
     this.cache = new NodeCache({ stdTTL: serviceCacheAnswer, maxKeys: 10000 });
   }
 
+  private handleRequestError(error: unknown): void {
+    if (error instanceof Error) {
+      if (error instanceof TypeError && error.message.includes('fetch')) {
+        this.serviceShutdown = Date.now() / 1000;
+      }
+      console.error(`[FlyerAPI] Request error: ${error.message}`);
+    }
+  }
+
   /**
    * Make HTTP request to API
    */
-  private async request(method: string, params: Record<string, any> = {}): Promise<ApiResponse> {
-    const url = `https://api.flyerservice.io/${method}`;
+  private async request<T = unknown>(
+    method: string,
+    params: Record<string, unknown> = {}
+  ): Promise<ApiResponse<T>> {
+    const url = `https://api.flyerhubs.com/${method}`;
     const headers = {
       'Content-Type': 'application/json',
     };
@@ -67,7 +79,7 @@ export class Flyer {
         ...this.requestOptions,
       });
 
-      const result = (await response.json()) as ApiResponse;
+      const result = (await response.json()) as ApiResponse<T>;
 
       if (this.debug) {
         console.log(result);
@@ -138,7 +150,7 @@ export class Flyer {
       return true;
     }
 
-    const params: Record<string, any> = { user_id: userId };
+    const params: Record<string, unknown> = { user_id: userId };
     if (typeof languageCode === 'string') {
       params.language_code = languageCode;
     }
@@ -161,13 +173,7 @@ export class Flyer {
 
       return result.skip === true;
     } catch (error) {
-      // The server is not responding or another error
-      if (error instanceof TypeError || error instanceof Error) {
-        if (error.message.includes('fetch') || error instanceof TypeError) {
-          this.serviceShutdown = Date.now() / 1000;
-        }
-        console.error(`[FlyerAPI] Request error: ${error.message}`);
-      }
+      this.handleRequestError(error);
       return true;
     }
   }
@@ -205,7 +211,7 @@ export class Flyer {
       return [];
     }
 
-    const params: Record<string, any> = { user_id: userId };
+    const params: Record<string, unknown> = { user_id: userId };
     if (typeof languageCode === 'string') {
       params.language_code = languageCode;
     }
@@ -214,7 +220,7 @@ export class Flyer {
     }
 
     try {
-      const result = await this.request('get_tasks', params);
+      const result = await this.request<Task[]>('get_tasks', params);
 
       // Calling an exception
       if (!result.result && result.error) {
@@ -223,13 +229,7 @@ export class Flyer {
 
       return result.result || [];
     } catch (error) {
-      // The server is not responding or another error
-      if (error instanceof TypeError || error instanceof Error) {
-        if (error.message.includes('fetch') || error instanceof TypeError) {
-          this.serviceShutdown = Date.now() / 1000;
-        }
-        console.error(`[FlyerAPI] Request error: ${error.message}`);
-      }
+      this.handleRequestError(error);
       return [];
     }
   }
@@ -256,10 +256,10 @@ export class Flyer {
       return null;
     }
 
-    const params: Record<string, any> = { user_id: userId, signature };
+    const params: Record<string, unknown> = { user_id: userId, signature };
 
     try {
-      const result = await this.request('check_task', params);
+      const result = await this.request<string>('check_task', params);
 
       // Calling an exception
       if (!result.result && result.error) {
@@ -268,13 +268,7 @@ export class Flyer {
 
       return result.result || null;
     } catch (error) {
-      // The server is not responding or another error
-      if (error instanceof TypeError || error instanceof Error) {
-        if (error.message.includes('fetch') || error instanceof TypeError) {
-          this.serviceShutdown = Date.now() / 1000;
-        }
-        console.error(`[FlyerAPI] Request error: ${error.message}`);
-      }
+      this.handleRequestError(error);
       return null;
     }
   }
@@ -284,7 +278,7 @@ export class Flyer {
    * @param userId - User ID
    * @returns Completed tasks or null
    */
-  async getCompletedTasks(userId: number): Promise<Record<string, any> | null> {
+  async getCompletedTasks(userId: number): Promise<Record<string, unknown> | null> {
     if (!this.key) {
       return null;
     }
@@ -306,10 +300,10 @@ export class Flyer {
       return null;
     }
 
-    const params: Record<string, any> = { user_id: userId };
+    const params: Record<string, unknown> = { user_id: userId };
 
     try {
-      const result = await this.request('get_completed_tasks', params);
+      const result = await this.request<Record<string, unknown>>('get_completed_tasks', params);
 
       // Calling an exception
       if (!result.result && result.error) {
@@ -318,15 +312,8 @@ export class Flyer {
 
       return result.result || null;
     } catch (error) {
-      // The server is not responding or another error
-      if (error instanceof TypeError || error instanceof Error) {
-        if (error.message.includes('fetch') || error instanceof TypeError) {
-          this.serviceShutdown = Date.now() / 1000;
-        }
-        console.error(`[FlyerAPI] Request error: ${error.message}`);
-      }
+      this.handleRequestError(error);
       return null;
     }
   }
 }
-
