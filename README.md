@@ -14,7 +14,7 @@
 ## Использование
 
 С помощью ``flyerapi`` вы можете использовать <a href="https://api.flyerhubs.com/redoc">FlyerAPI</a> вместе с Telegram<br/>
-Документация: https://api.flyerhubs.com/redoc/redoc
+Документация: https://api.flyerhubs.com/redoc
 
 ## Установка
 
